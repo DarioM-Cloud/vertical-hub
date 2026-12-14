@@ -24,7 +24,7 @@ export default function AdminSpeedDial() {
 
   if (user.isSuperAdmin) {
     actions.push({
-      icon: <ShieldAlert size={20} color="#0f172a" />, 
+      icon: <ShieldAlert size={20} color="#0f172a" aria-hidden="true" />, 
       name: 'Panel global (SuperAdmin)',
       onClick: () => {
         handleClose();
@@ -35,7 +35,7 @@ export default function AdminSpeedDial() {
 
   if (user.isRocoAdmin) {
     actions.push({
-      icon: <Building size={20} color="#0f172a" />, 
+      icon: <Building size={20} color="#0f172a" aria-hidden="true" />, 
       name: 'Gestionar mi rocódromo',
       onClick: () => {
         handleClose();
@@ -46,7 +46,7 @@ export default function AdminSpeedDial() {
 
   return (
     <SpeedDial
-      ariaLabel="Admin SpeedDial"
+      ariaLabel="Menú de administración"
       sx={{ position: 'fixed', bottom: 32, right: 32, zIndex: 9999 }}
       icon={<SpeedDialIcon icon={<Settings size={24} />} openIcon={<X size={24} />} />}
       onClose={handleClose}
@@ -67,7 +67,9 @@ export default function AdminSpeedDial() {
         <SpeedDialAction
           key={action.name}
           icon={action.icon}
-          tooltipTitle={action.name}
+          // MUI 9 dropped tooltipTitle: the title now goes through the tooltip slot, which also
+          // names the button for screen readers.
+          slotProps={{ tooltip: { title: action.name } }}
           onClick={action.onClick}
           sx={{
             width: '48px',
