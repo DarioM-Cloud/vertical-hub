@@ -37,7 +37,6 @@ export const config = {
     '/admin/:path*',
     '/admin-roco',
     '/admin-roles',
-    '/seed',
     '/perfil',
     '/escaladores',
     '/escaladores/:path*',
