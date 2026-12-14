@@ -142,8 +142,11 @@ export function AuthProvider({ children }) {
   const resetPassword = (email) => sendPasswordResetEmail(auth, email);
 
   return (
+    // Children render at once, also on the server: the session only resolves in the browser, so
+    // waiting for it here left every page's HTML empty. Components that depend on the user read
+    // `loading` themselves.
     <AuthContext.Provider value={{ user, login, register, logout, resetPassword, loading }}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 }

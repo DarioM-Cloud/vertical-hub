@@ -29,7 +29,7 @@ function renovado(muro) {
 /** Walls as a compact list: one line each, routes shown only when the climber opens a wall. */
 export default function Muros({ muros, ejemplo = false, gym = null }) {
   const [filtro, setFiltro] = useState('todos');
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [apuntando, setApuntando] = useState(null);
   // Name of the route just logged: a short confirmation, since the dialog closes on success.
   const [apuntada, setApuntada] = useState(null);
@@ -74,7 +74,7 @@ export default function Muros({ muros, ejemplo = false, gym = null }) {
         </div>
       </div>
 
-      {gym && !user && (
+      {gym && !loading && !user && (
         <p className={styles.apuntarAviso}>
           <Link href={`/login?next=/rocodromos/${gym.id}`}>Inicia sesión</Link> para apuntar las vías que hagas en tu cuadernillo.
         </p>

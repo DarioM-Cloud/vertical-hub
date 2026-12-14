@@ -13,7 +13,7 @@ const VOLVER_A_ENTRAR = `/login?next=${encodeURIComponent('/perfil#tu-cuenta')}`
 
 /** "Tu cuenta" on /perfil: download everything (GDPR art. 15 and 20) or delete the account (art. 17). */
 export default function TuCuenta() {
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const [abierto, setAbierto] = useState(false);
   const esPersonal = user?.isSuperAdmin || user?.isRocoAdmin;
 
@@ -27,13 +27,14 @@ export default function TuCuenta() {
         <a href="/perfil/exportar" download className={styles.botonSecundario}>
           <Download size={16} aria-hidden="true" /> Descargar mis datos
         </a>
-        {!esPersonal && (
+        {/* Hidden until the session is known, so staff never see the delete button for a moment. */}
+        {!loading && !esPersonal && (
           <button type="button" className={styles.botonPeligro} onClick={() => setAbierto(true)}>
             <Trash2 size={16} aria-hidden="true" /> Borrar mi cuenta
           </button>
         )}
       </div>
-      {esPersonal && (
+      {!loading && esPersonal && (
         <p className={styles.nota}>
           Tu cuenta gestiona un rocódromo o la web. Para borrarla, pide antes que te quiten ese rol.
         </p>
