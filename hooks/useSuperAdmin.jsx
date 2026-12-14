@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { db } from '@/lib/firebase';
-import { setUserBlocked, setUserRole } from '@/lib/actions/roles';
+import { listarUsuarios, setUserBlocked, setUserRole } from '@/lib/actions/roles';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { ERROR_GENERICO, textoErrorRol } from '@/lib/mensajesRoles';
 
@@ -28,16 +28,31 @@ export function useSuperAdmin() {
       markReady('rocodromos');
     }, onError('rocodromos'));
 
-    const unsubUsers = onSnapshot(collection(db, 'usuarios'), (snap) => {
-      setUsuarios(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-      markReady('usuarios');
-    }, onError('usuarios'));
-
-    return () => {
-      unsubRocos();
-      unsubUsers();
-    };
+    return () => unsubRocos();
   }, []);
+
+  // Users come from a server action with only name, role, gym and status (firestore.rules keeps
+  // `usuarios` owner-only). Reloaded after every role or block change.
+  const [recarga, setRecarga] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const result = await listarUsuarios();
+        if (cancelled) return;
+        if (result.ok) setUsuarios(result.usuarios);
+        else setAviso({ tipo: 'error', texto: textoErrorRol(result.error) });
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) setAviso({ tipo: 'error', texto: 'No se ha podido cargar la lista de usuarios.' });
+      } finally {
+        if (!cancelled) setReady(prev => (prev.usuarios ? prev : { ...prev, usuarios: true }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [recarga]);
 
   const loading = !(ready.rocodromos && ready.usuarios);
 
@@ -55,14 +70,15 @@ export function useSuperAdmin() {
       ilustrativa: r.foto.ilustrativa,
     })), [rocodromos]);
 
-  // Runs a server action and turns its result into a visible message. The list itself updates
-  // from the usuarios listener, so a refused change simply keeps showing the old value.
+  // Runs a server action and turns its result into a visible message. The list is reloaded only
+  // after a change succeeds, so a refused change simply keeps showing the old value.
   const ejecutar = async (accion, textoOk) => {
     try {
       const result = await accion();
       setAviso(result.ok
         ? { tipo: 'ok', texto: textoOk }
         : { tipo: 'error', texto: textoErrorRol(result.error) });
+      if (result.ok) setRecarga(n => n + 1);
     } catch (error) {
       console.error(error);
       setAviso({ tipo: 'error', texto: ERROR_GENERICO });

@@ -3,7 +3,7 @@ import Migas, { INICIO } from '@/components/_base/ui/migas';
 import styles from './privacidad.module.scss';
 
 // Bump the date whenever the text changes: users see which version they read.
-const ACTUALIZADA = '10 de diciembre de 2026';
+const ACTUALIZADA = '14 de diciembre de 2026';
 const CONTACTO_URL = 'https://github.com/DarioM-Cloud';
 
 // The address comes from the environment (Vercel), so it never lives in the public repository.
@@ -61,6 +61,7 @@ export default function Privacidad() {
           <li><strong>Perfil público:</strong> cualquier escalador con cuenta ve tu perfil, tu nivel, tu progreso y tu cuadernillo, y puede seguirte sin pedírtelo.</li>
           <li>Si sigues a alguien o le pides seguirle, esa persona ve tu nombre en sus seguidores o en sus solicitudes.</li>
           <li><strong>Tu calendario no lo ve nadie más,</strong> aunque tu perfil sea público: dice dónde vas a estar y cuándo. Solo quien tenga tu enlace privado ve tus eventos guardados; puedes desactivarlo o cambiarlo cuando quieras.</li>
+          <li><strong>Administración:</strong> quien administra la web ve en su panel tu nombre, tu rol y si la cuenta está bloqueada, para gestionar los roles y frenar abusos. Ese panel no muestra tu correo ni el resto de tu perfil.</li>
         </ul>
         <p>
           Tu correo no se muestra nunca. Puedes cambiar entre público y privado, quitar seguidores y dejar de

@@ -44,8 +44,9 @@ describe('usuarios and their logbook', () => {
       await assertFails(getDoc(doc(db.staffDemo, 'usuarios/climber')));
     });
 
-    it('lets a superadmin read it', async () => {
-      await assertSucceeds(getDoc(doc(db.superadmin, 'usuarios/climber')));
+    // The panels read users through a server action that returns only name, role and status.
+    it('denies a superadmin too', async () => {
+      await assertFails(getDoc(doc(db.superadmin, 'usuarios/climber')));
     });
   });
 

@@ -12,9 +12,8 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
   const [selectedUser, setSelectedUser] = useState(null);
   const [roleForm, setRoleForm] = useState({ rol: '', adminRocoId: '' });
 
-  const filteredUsuarios = usuarios.filter(u => 
-    u.nombre?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    u.email?.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredUsuarios = usuarios.filter(u =>
+    u.nombre?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleSelectUser = (u) => {
@@ -49,8 +48,8 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
               <Search size={18} />
               <input 
                 type="search" 
-                aria-label="Buscar usuario por nombre o email"
-                placeholder="Buscar usuario por nombre o email..." 
+                aria-label="Buscar usuario por nombre"
+                placeholder="Buscar usuario por nombre..." 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -70,7 +69,6 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
                   >
                     <div className={styles.userInfo}>
                       <span className={styles.userName}>{u.nombre || 'Sin nombre'}</span>
-                      <span className={styles.userEmail}>{u.email}</span>
                     </div>
                     <span className={`${styles.roleBadge} ${styles[u.rol || 'user']}`}>
                       {u.rol || 'user'}
@@ -88,8 +86,7 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
                   <UserCheck size={20} /> Modificar privilegios
                 </h2>
                 <div className={styles.selectedMeta}>
-                  <p>Usuario: <strong>{selectedUser.nombre}</strong></p>
-                  <p>Email: <span>{selectedUser.email}</span></p>
+                  <p>Usuario: <strong>{selectedUser.nombre || 'Sin nombre'}</strong></p>
                 </div>
 
                 <form onSubmit={handleSave} className={styles.form}>

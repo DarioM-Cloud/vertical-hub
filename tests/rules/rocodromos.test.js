@@ -98,20 +98,20 @@ describe('rocodromos and their content', () => {
       await assertFails(getDoc(doc(db.staffOther, 'rocodromos/demo-norte/sectores/s2')));
     });
 
-    it('lets the gym staff write valid content', async () => {
-      await assertSucceeds(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/sectores'), sector));
-      await assertSucceeds(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/vias'), via));
-      await assertSucceeds(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/avisos'), aviso));
-      await assertSucceeds(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/avisos'), {
-        ...aviso, categoria: 'curso', horaInicio: '18:00', horaFin: '20:00', nivel: 'iniciacion',
-        precio: 15, plazas: 12, inscripcion: 'En recepción',
-      }));
-      await assertSucceeds(updateDoc(doc(db.staffDemo, 'rocodromos/demo-norte/sectores/s1'), { situacion: 'equipando' }));
-      await assertSucceeds(deleteDoc(doc(db.staffDemo, 'rocodromos/demo-norte/vias/v1')));
+    // Only the CMS server actions write these (lib/actions/cms.js): they validate, keep the wall
+    // summary in step and log the change, which a browser write would skip.
+    it('denies browser writes from the gym\'s own staff', async () => {
+      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/sectores'), sector));
+      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/vias'), via));
+      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/avisos'), aviso));
+      await assertFails(updateDoc(doc(db.staffDemo, 'rocodromos/demo-norte/sectores/s1'), { situacion: 'equipando' }));
+      await assertFails(deleteDoc(doc(db.staffDemo, 'rocodromos/demo-norte/vias/v1')));
+      await assertFails(deleteDoc(doc(db.staffDemo, 'rocodromos/demo-norte/avisos/e1')));
     });
 
-    it('lets a superadmin write any gym\'s content', async () => {
-      await assertSucceeds(addDoc(collection(db.superadmin, 'rocodromos/demo-norte/vias'), via));
+    it('denies browser writes from a superadmin', async () => {
+      await assertFails(addDoc(collection(db.superadmin, 'rocodromos/demo-norte/vias'), via));
+      await assertFails(deleteDoc(doc(db.superadmin, 'rocodromos/demo-norte/sectores/s1')));
     });
 
     it('denies staff of another gym', async () => {
@@ -123,24 +123,14 @@ describe('rocodromos and their content', () => {
       await assertFails(addDoc(collection(db.climber, 'rocodromos/demo-norte/vias'), via));
       await assertFails(addDoc(collection(db.visitor, 'rocodromos/demo-norte/avisos'), aviso));
     });
-
-    it('denies invalid content from staff', async () => {
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/sectores'), { ...sector, situacion: 'cerrado' }));
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/vias'), { ...via, colorHex: 'yellow' }));
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/vias'), { ...via, modalidad: 'hielo' }));
-      const { modalidad: _sinModalidad, ...sectorSinModalidad } = sector;
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/sectores'), sectorSinModalidad));
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/vias'), { ...via, equipador: 'Alguien' }));
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/avisos'), { ...aviso, mensaje: 'x'.repeat(1001) }));
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/avisos'), { ...aviso, categoria: 'fiesta' }));
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/avisos'), { ...aviso, horaInicio: '25:00' }));
-      await assertFails(addDoc(collection(db.staffDemo, 'rocodromos/demo-norte/avisos'), { ...aviso, plazas: 2.5 }));
-    });
   });
 
   describe('server-only data', () => {
-    it('lets anyone read published resets', async () => {
-      await assertSucceeds(getDoc(doc(db.visitor, 'rocodromos/demo-norte/renovaciones/r1')));
+    // Pages read resets with the Admin SDK; each one names the staff member who published it.
+    it('denies reading resets from the browser, even for the gym\'s staff', async () => {
+      await assertFails(getDoc(doc(db.visitor, 'rocodromos/demo-norte/renovaciones/r1')));
+      await assertFails(getDoc(doc(db.climber, 'rocodromos/demo-norte/renovaciones/r1')));
+      await assertFails(getDoc(doc(db.staffDemo, 'rocodromos/demo-norte/renovaciones/r1')));
     });
 
     it('denies writing resets from the browser, even for staff', async () => {

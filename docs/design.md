@@ -89,7 +89,7 @@ erDiagram
 
 | Path | Key fields | Written by | Read by |
 |---|---|---|---|
-| `usuarios/{uid}` | `nombre`, `fotoPerfil`, `gradoMax`, `nivelEscalada`, `modalidadFavorita`, `rocodromoHabitual`, `ubicacion`, `creadoEn` | Owner (profile fields only); server (`rol`, `adminRocoId`, `bloqueado` mirrors) | Owner; superadmins |
+| `usuarios/{uid}` | `nombre`, `fotoPerfil`, `gradoMax`, `nivelEscalada`, `modalidadFavorita`, `rocodromoHabitual`, `ubicacion`, `creadoEn` | Owner (profile fields only); server (`rol`, `adminRocoId`, `bloqueado` mirrors) | Owner only. Superadmin panels get name, role, gym and blocked status from the server (`listarUsuarios`) |
 | `usuarios/{uid}` (update) | Profile fields | Server (`guardarPerfil`), which also writes `perfiles/{uid}` | |
 | `usuarios/{uid}/ascensiones/{id}` | `rocodromoId`, `rocodromoNombre`, `viaId`, `viaNombre`, `grado`, `modalidad`, `estilo`, `intentos`, `fecha`, `creadoEn` | Server (`lib/actions/escalador.js`), so the level never drifts | Owner; other climbers through the server when lib/conexiones.js allows it |
 | `perfiles/{uid}` | `nombre`, `nombreBusqueda`, `bio`, `ubicacion`, `rocodromoHabitual`, `modalidadFavorita`, `esPrivado`, `nivel` (`boulder`, `deportiva`), `totalAscensiones`, `actualizadoEn` | Server only | Server only (pages render it for signed-in climbers) |
@@ -97,10 +97,10 @@ erDiagram
 | `usuarios/{uid}/eventosGuardados/{gymId}__{eventoId}` | `gymId`, `eventoId`, `guardadoEn` | Server only (`guardarEvento`, `quitarEvento`), up to 200 | Server only: `/perfil` and the climber's feed |
 | `usuarios/{uid}/privado/calendario` and `calendariosPrivados/{sha256}` | `hash`, `creadoEn`; `uid`, `creadoEn` | Server only, both in one transaction | Server only |
 | `rocodromos/{id}` | `tipo` (`directorio`, `demo`), `nombre`, `slug`, `ciudad`, `provincia`, `direccion`, `lat`, `lng`, `web`, `modalidades`, `fuente`, `verificadoEn`; demo only: `servicios`, `horario`, `imagenUrl`, `aforoCapacidad`; `estado`, `actualizadoPor`, `actualizadoEn` | Server (CMS, migration) | Anyone when `estado == publicado`; staff always |
-| `rocodromos/{id}/sectores/{id}` | `nombre`, `zona`, `gradoPredominante`, `diasRenovacion`, `situacion` (`abierto`, `equipando`), `ultimaRenovacion`, `orden`, `estado` | Staff (CMS) | As the gym |
-| `rocodromos/{id}/vias/{id}` | `nombre`, `grado`, `colorNombre`, `colorHex`, `sectorId`, `fechaApertura`, `estado` | Staff (CMS) | As the gym |
-| `rocodromos/{id}/avisos/{id}` | `titulo`, `mensaje`, `tipo` (`informativo`, `evento`, `alerta`), `fechaEvento`, `publicarDesde`, `caducaEn`, `estado` | Staff (CMS) | As the gym |
-| `rocodromos/{id}/renovaciones/{id}` | `sectorId`, `sectorNombre`, `rocodromoNombre`, `ciudad`, `modalidad`, `fecha`, `viasNuevas`, `gradoMin`, `gradoMax`, `colores`, `publicadaPor` | Server, when a reset is published | Anyone |
+| `rocodromos/{id}/sectores/{id}` | `nombre`, `zona`, `gradoPredominante`, `diasRenovacion`, `situacion` (`abierto`, `equipando`), `ultimaRenovacion`, `orden`, `estado` | Server (CMS actions) | As the gym |
+| `rocodromos/{id}/vias/{id}` | `nombre`, `grado`, `colorNombre`, `colorHex`, `sectorId`, `fechaApertura`, `estado` | Server (CMS actions) | As the gym |
+| `rocodromos/{id}/avisos/{id}` | `titulo`, `mensaje`, `tipo` (`informativo`, `evento`, `alerta`), `fechaEvento`, `publicarDesde`, `caducaEn`, `estado` | Server (CMS actions) | As the gym |
+| `rocodromos/{id}/renovaciones/{id}` | `sectorId`, `sectorNombre`, `rocodromoNombre`, `ciudad`, `modalidad`, `fecha`, `viasNuevas`, `gradoMin`, `gradoMax`, `colores`, `publicadaPor` | Server, when a reset is published | Server only: public pages read it with the Admin SDK, so `publicadaPor` never reaches a browser |
 | `rocodromos/{id}/aforoDias/{AAAA-MM-DD}` | `fecha`, `capacidad`, `fuente` (`simulado`), `horas` (map `"HH"` → `entradas`, `salidas`, `dentro`), `actualizadoEn` | Server (ingestion endpoint) | Server only |
 | `rocodromos/{id}/aforoResumen/semanal` | `media` (map `"d-HH"` → average people inside), `diasMuestra`, `fuente`, `calculadoEn` | Server (daily) | Server only |
 | `auditoria/{id}` | `actor`, `accion`, `ruta`, `antes`, `despues`, `fecha` | Server only | Superadmins |
@@ -141,6 +141,8 @@ Design choices:
 
 Cross-site request forgery: `SameSite=Lax`, and every state-changing route handler and server action checks the `Origin` header.
 
+Security headers on every route (`next.config.mjs`): `X-Frame-Options: DENY` and `frame-ancestors 'none'` against clickjacking, `nosniff`, `strict-origin-when-cross-origin`, and a `Permissions-Policy` that turns off camera, microphone, location and payments. A full Content-Security-Policy is a later step: MUI injects inline styles and the map loads OpenStreetMap tiles, so it needs nonces first.
+
 Account protection:
 
 - A password of at least 10 characters, checked by the registration form and by Firebase Auth if the plan offers a policy.
@@ -163,7 +165,7 @@ Roles are **custom claims** on the Firebase Auth user: `{ rol: "superadmin" }` o
 - Every `allow update` lists the fields that may change (`diff().affectedKeys().hasOnly([...])`).
 - Types and sizes are validated: strings have a maximum length, and creation timestamps must equal `request.time`.
 - `renovaciones`, `aforoDias`, `aforoResumen` and `auditoria` are never written from the browser.
-- Until phase 5 moves CMS writes to server actions, staff write sectors, routes and announcements of their own gym from the browser, checked by their claim.
+- Sectors, routes and announcements are written only by the CMS server actions, which check the claim and validate. The browser can read them, never write them, not even the gym's own staff.
 - Uploads: the route handler accepts `image/jpeg`, `image/png` and `image/webp` up to 2 MB, checks the file's real type from its first bytes, and stores it under the uploader's path (`usuarios/{uid}/...` or `rocodromos/{id}/...`).
 
 ### 5.4 Device ingestion

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import { useAuth } from '@/hooks/useAuth';
-import { setUserRole } from '@/lib/actions/roles';
+import { listarUsuarios, setUserRole } from '@/lib/actions/roles';
 import { ERROR_GENERICO, textoErrorRol } from '@/lib/mensajesRoles';
 import AdminRolesTemplate from '@/components/templates/roles/adminRoles';
 import Loader from '@/components/_base/ui/loader';
@@ -34,12 +34,14 @@ export default function AdminRolesPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [usersSnap, rocoSnap] = await Promise.all([
-          getDocs(collection(db, 'usuarios')),
+        // Users through the server: only name, role, gym and status (firestore.rules).
+        const [usersResult, rocoSnap] = await Promise.all([
+          listarUsuarios(),
           getDocs(collection(db, 'rocodromos')),
         ]);
         if (cancelled) return;
-        setUsuarios(usersSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+        if (usersResult.ok) setUsuarios(usersResult.usuarios);
+        else setAviso({ tipo: 'error', texto: textoErrorRol(usersResult.error) });
         setRocodromos(rocoSnap.docs.map(d => ({ id: d.id, ...d.data() })));
       } catch (error) {
         console.error(error);

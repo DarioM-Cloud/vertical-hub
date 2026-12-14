@@ -30,7 +30,6 @@ export default function SuperAdminDashboardTemplate({
   );
 
   const usuariosFiltrados = usuarios.filter(u =>
-    u.email?.toLowerCase().includes(searchUser.toLowerCase()) ||
     u.nombre?.toLowerCase().includes(searchUser.toLowerCase())
   );
 
@@ -96,7 +95,7 @@ export default function SuperAdminDashboardTemplate({
                   <h2 className={styles.cardTitle}>Gestión de usuarios</h2>
                   <div className={styles.searchBox}>
                     <Search size={16} />
-                    <input type="text" placeholder="Buscar por email o nombre..." value={searchUser} onChange={(e) => setSearchUser(e.target.value)} />
+                    <input type="search" aria-label="Buscar usuario por nombre" placeholder="Buscar por nombre..." value={searchUser} onChange={(e) => setSearchUser(e.target.value)} />
                   </div>
                 </div>
 
@@ -105,7 +104,6 @@ export default function SuperAdminDashboardTemplate({
                     <thead>
                       <tr>
                         <th>Usuario</th>
-                        <th>Email</th>
                         <th>Rol</th>
                         <th>Estado</th>
                         <th>Acciones</th>
@@ -115,7 +113,6 @@ export default function SuperAdminDashboardTemplate({
                       {usuariosFiltrados.map((u) => (
                         <tr key={u.id} className={u.bloqueado ? styles.rowBlocked : ''}>
                           <td>{u.nombre || 'Sin nombre'}</td>
-                          <td>{u.email}</td>
                           <td>
                             <select
                               value={u.rol || 'user'}

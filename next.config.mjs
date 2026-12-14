@@ -17,6 +17,22 @@ const nextConfig = {
     prependData: `@use "@/app/styles/breakpoints.scss" as *;`,
     silenceDeprecations: ['legacy-js-api', 'import']
   },
+  // Security headers for every route. No full Content-Security-Policy yet: MUI injects inline
+  // styles and the map loads tiles from OpenStreetMap, so a strict policy needs nonces first.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
