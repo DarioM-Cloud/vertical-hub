@@ -44,12 +44,14 @@ export default function Navbar() {
             <div className={styles.desktopAuth}>
               {!loading && (
                 user ? (
-                  <Link href="/perfil" className={styles.profileTrigger}>
+                  <Link href="/perfil" className={styles.profileTrigger} aria-label="Mi perfil"
+                    aria-current={pathname === '/perfil' ? 'page' : undefined}>
                     <div className={styles.avatarMini}>
+                      {/* The link carries the name, so the picture and the icon are decorative. */}
                       {fotoActual ? (
-                        <img src={fotoActual} alt={user.displayName || user.nombre || 'Usuario'} />
+                        <img src={fotoActual} alt="" />
                       ) : (
-                        <User size={20} />
+                        <User size={20} aria-hidden="true" />
                       )}
                     </div>
                   </Link>
@@ -61,14 +63,21 @@ export default function Navbar() {
               )}
             </div>
 
-            <button className={styles.menuBtn} onClick={toggleMobileMenu}>
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            <button
+              type="button"
+              className={styles.menuBtn}
+              onClick={toggleMobileMenu}
+              aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="menu-movil"
+            >
+              {isMobileMenuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
             </button>
           </div>
         </Container>
       </nav>
 
-      <div className={`${styles.mobileMenu} ${isMobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
+      <div id="menu-movil" className={`${styles.mobileMenu} ${isMobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
         <div className={styles.mobileLinks}>
           <Link href="/escaladores" className={styles.mobileNavLink} onClick={closeMobileMenu}
             aria-current={enEscaladores ? 'page' : undefined}>
@@ -88,9 +97,9 @@ export default function Navbar() {
               >
                 <div className={styles.avatarMini}>
                   {fotoActual ? (
-                    <img src={fotoActual} alt={user.displayName || user.nombre || 'Usuario'} />
+                    <img src={fotoActual} alt="" />
                   ) : (
-                    <User size={20} />
+                    <User size={20} aria-hidden="true" />
                   )}
                 </div>
                 <span>Mi perfil ({user.displayName || user.nombre || 'Usuario'})</span>
