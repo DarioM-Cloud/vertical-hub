@@ -88,6 +88,17 @@ describe('usuarios and their logbook', () => {
         nombre: 'x'.repeat(61), creadoEn: serverTimestamp(),
       }));
     });
+
+    it('accepts a photo over https and denies any other scheme', async () => {
+      for (const fotoPerfil of ['http://example.com/a.jpg', 'javascript:alert(1)', 'data:image/png;base64,AAAA']) {
+        await assertFails(setDoc(doc(db.otherClimber, 'usuarios/other'), {
+          nombre: 'Otra', fotoPerfil, creadoEn: serverTimestamp(),
+        }));
+      }
+      await assertSucceeds(setDoc(doc(db.otherClimber, 'usuarios/other'), {
+        nombre: 'Otra', fotoPerfil: 'https://example.com/a.jpg', creadoEn: serverTimestamp(),
+      }));
+    });
   });
 
   describe('updating a profile', () => {

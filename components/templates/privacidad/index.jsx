@@ -43,12 +43,12 @@ export default function Privacidad() {
       <section className={styles.bloque}>
         <h2>Qué datos guardamos</h2>
         <ul>
-          <li><strong>Cuenta:</strong> correo electrónico y contraseña (cifrada por Firebase Authentication), o tu cuenta de Google si entras con ella.</li>
+          <li><strong>Cuenta:</strong> correo electrónico y contraseña (cifrada por Firebase Authentication).</li>
           <li><strong>Perfil:</strong> el nombre y, si los rellenas, la biografía, la ubicación, el rocódromo habitual y la modalidad favorita.</li>
           <li><strong>Cuadernillo de ascensiones:</strong> las vías que apuntas, con su grado, el estilo, los intentos y la fecha. Con ellas se calcula tu nivel.</li>
           <li><strong>Seguimientos:</strong> a quién sigues, quién te sigue y las solicitudes pendientes.</li>
           <li><strong>Mi calendario:</strong> los eventos que guardas y, si lo creas, un enlace privado para verlos en tu app de calendario. Del enlace guardamos solo una huella cifrada (un hash), no el enlace.</li>
-          <li><strong>Datos técnicos:</strong> la dirección IP y los registros que generan los servidores al visitar la web.</li>
+          <li><strong>Datos técnicos:</strong> la dirección IP y los registros que generan los servidores al visitar la web. Si usas el enlace privado del calendario, su dirección completa aparece en los registros de Vercel durante un tiempo limitado y solo los ve quien administra la web; si crees que alguien la ha visto, cámbiala desde tu perfil.</li>
         </ul>
         <p>No hay publicidad, analítica de terceros ni venta de datos. El aforo que se muestra son recuentos por hora sin relación con ninguna persona.</p>
       </section>
@@ -97,8 +97,9 @@ export default function Privacidad() {
         <p>
           El registro de cambios guarda tu identificador interno si gestionas un rocódromo o la web (junto a lo que
           publicaste o borraste) o si un administrador cambió tu rol o bloqueó tu cuenta, para saber quién hizo cada
-          cambio (interés legítimo, art. 6.1.f RGPD). Se conserva al borrar la cuenta, pero ese identificador ya no
-          lleva a tu nombre, tu correo ni ningún otro dato de tu perfil.
+          cambio (interés legítimo, art. 6.1.f RGPD). Cada entrada se guarda 12 meses y después se borra. Se conserva
+          ese tiempo aunque borres la cuenta, pero el identificador ya no lleva a tu nombre, tu correo ni ningún otro
+          dato de tu perfil.
         </p>
       </section>
 

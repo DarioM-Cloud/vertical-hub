@@ -136,6 +136,23 @@ describe.runIf(process.env.FIRESTORE_EMULATOR_HOST)('account export and deletion
       expect(JSON.stringify(datos)).not.toContain('admin');
     });
 
+    it('includes the changes the account made, without the other account or its values', async () => {
+      await seed(env, {
+        'auditoria/y1': { accion: 'crearEvento', actorUid: 'ana', ruta: 'rocodromos/demo-norte/avisos/e1', despues: { titulo: 'Quedada' }, fecha: dia('2026-12-07') },
+        'auditoria/y2': { accion: 'setUserRole', actorUid: 'ana', objetivoUid: 'luis', antes: { rol: 'user' }, despues: { rol: 'staff' }, fecha: dia('2026-12-08') },
+        'auditoria/y3': { accion: 'crearEvento', actorUid: 'luis', ruta: 'rocodromos/demo-sur/avisos/e2', despues: { titulo: 'Otro' }, fecha: dia('2026-12-08') },
+      });
+      const datos = await exportarDatos(adminDb(), 'ana');
+      expect(datos.cambiosQueHiciste).toEqual(expect.arrayContaining([
+        { accion: 'crearEvento', fecha: '2026-12-07T10:00:00.000Z', ruta: 'rocodromos/demo-norte/avisos/e1', despues: { titulo: 'Quedada' } },
+        { accion: 'setUserRole', fecha: '2026-12-08T10:00:00.000Z', ruta: null, despues: null },
+      ]));
+      expect(datos.cambiosQueHiciste).toHaveLength(2);
+      const texto = JSON.stringify(datos.cambiosQueHiciste);
+      expect(texto).not.toContain('luis');
+      expect(texto).not.toContain('staff');
+    });
+
     it('works for a climber with nothing stored', async () => {
       const datos = await exportarDatos(adminDb(), 'nadie');
       expect(datos).toMatchObject({ perfilPrivado: null, perfilPublico: null, cuadernillo: [], seguidores: [], siguiendo: [] });

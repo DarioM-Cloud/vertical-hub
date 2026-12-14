@@ -131,15 +131,15 @@ Design choices:
 
 ### 5.1 Sign-in and session
 
-1. The user signs in with email and password or with Google (Firebase Auth in the browser).
+1. The user signs in with email and password (Firebase Auth in the browser). There is no Google sign-in.
 2. The browser sends the ID token to `POST /api/session`.
 3. The server checks it with the Admin SDK (`verifyIdToken`, sign-in in the last 5 minutes only) and answers with a Firebase session cookie: `httpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, 5 days.
-4. `proxy.js` reads the cookie on every request to `/admin/**`, `/admin-roco`, `/admin-roles`, `/perfil` and `/ajustes`, and redirects to `/login?next=<page>` if it is missing or invalid. It checks the signature, the expiry and the role the route needs (`lib/roles.js`), so a climber gets a real redirect from an admin page. Admin layouts check the role again together with revocation (`lib/session.js`), so the proxy is not the only gate.
+4. `proxy.js` reads the cookie on every request to `/admin/**`, `/admin-roco/**`, `/admin-roles/**`, `/perfil` and `/ajustes`, and redirects to `/login?next=<page>` if it is missing or invalid. It checks the signature, the expiry and the role the route needs (`lib/roles.js`), so a climber gets a real redirect from an admin page. Admin layouts check the role again together with revocation (`lib/session.js`), so the proxy is not the only gate.
 
    The server reads the service account from `GOOGLE_APPLICATION_CREDENTIALS` (path to the JSON, outside the repository) locally, and from `FIREBASE_SERVICE_ACCOUNT_BASE64` on Vercel.
 5. `POST /api/session/logout` clears the cookie and revokes the user's refresh tokens.
 
-Cross-site request forgery: `SameSite=Lax`, and every state-changing route handler and server action checks the `Origin` header.
+Cross-site request forgery: `SameSite=Lax`, and every state-changing route handler and server action checks the `Origin` header against `host` (`lib/same-origin.js`), never against `x-forwarded-host`, which any client can send.
 
 Security headers on every route (`next.config.mjs`): `X-Frame-Options: DENY` and `frame-ancestors 'none'` against clickjacking, `nosniff`, `strict-origin-when-cross-origin`, and a `Permissions-Policy` that turns off camera, microphone, location and payments. A full Content-Security-Policy is a later step: MUI injects inline styles and the map loads OpenStreetMap tiles, so it needs nonces first.
 
@@ -268,7 +268,7 @@ Pages and features:
   - Download: `GET /perfil/exportar`, one JSON file with the Auth account, both profiles, the whole logbook, follows with names, saved events and the date of the calendar link. Never the link's hash. `private, no-store`.
   - Delete: needs the word BORRAR and a sign-in from the last 5 minutes. It revokes the sessions, deletes the follow mirrors in other accounts, the calendar hash, `perfiles/{uid}` and `usuarios/{uid}` with every subcollection (`recursiveDelete`), and only then the Auth user, so a failure half-way can be retried by signing in again (`/perfil` shows "Tu cuenta" even when the profile is gone). Requests that passed their session check before the revocation can still write, so the Firestore part runs a second time after the Auth user is deleted, and `seguir` writes nothing when the target's public profile no longer exists. It lands on `/cuenta-borrada`.
   - Staff and superadmin accounts cannot delete themselves: a gym, or the site, would be left without anyone to run it.
-  - Kept on legitimate interest: `auditoria` entries with the uid as `actorUid` (staff) or `objetivoUid` (a role change or block by a superadmin), and `publicadaPor` on resets. The export includes the entries about the climber's own account, without who made them.
+  - Kept on legitimate interest: `auditoria` entries with the uid as `actorUid` (staff) or `objetivoUid` (a role change or block by a superadmin), and `publicadaPor` on resets. Audit entries are kept 12 months (`lib/auditoria.js`) and deleted by hand with `scripts/purgar-auditoria.mjs`, a dry run unless given `--apply`. The export includes the entries about the account, without who made them, and the ones it made, without the other account or its values when the change was about someone else.
   - When avatar upload exists (Vercel Blob, §3), deletion must remove the file too.
 - Occupancy data is aggregate counts per hour with no link to any person.
 
@@ -323,7 +323,7 @@ Decisions (owner, 2026-12-08):
 - Vercel Blob limits on Hobby, and whether App Check with reCAPTCHA v3 needs billing.
 - Scheduled GitHub Actions can start late and are disabled after 60 days without repository activity.
 - A legal read of the directory (facts from the gyms' own websites, with source and removal on request) before launch.
-- Google sign-in: included by default; remove it if it is not wanted.
+- Google sign-in: not built. Email and password only (14-12-2026).
 - MFA for staff: after the first public version.
 
 ## 13. Plan

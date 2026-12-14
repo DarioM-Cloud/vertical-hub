@@ -65,7 +65,7 @@ service cloud.firestore {
     function validProfile(d) {
       return text(d.nombre, 60)
         && optionalText(d, 'bio', 280)
-        && optionalText(d, 'fotoPerfil', 500)
+        && (!('fotoPerfil' in d) || (text(d.fotoPerfil, 500) && d.fotoPerfil.matches('https://.+')))
         && optionalText(d, 'gradoMax', 10)
         && optionalText(d, 'nivelEscalada', 80)
         && optionalText(d, 'modalidadFavorita', 80)
