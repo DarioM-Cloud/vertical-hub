@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { Search, UserCheck, Shield, Building } from 'lucide-react';
 import Container from '@/components/_base/layout/container';
 import Button from '@/components/_base/ui/button';
+import Aviso from '@/components/_base/ui/aviso';
 import styles from './adminRoles.module.scss';
 
-export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], onUpdateUserRole }) {
+export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], aviso = null, onCerrarAviso, onUpdateUserRole }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
   const [roleForm, setRoleForm] = useState({ rol: '', adminRocoId: '' });
@@ -24,11 +25,12 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], onU
     });
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (!selectedUser) return;
-    onUpdateUserRole(selectedUser.id, roleForm.rol, roleForm.adminRocoId);
-    setSelectedUser(null);
+    // Keep the form open when the server refuses, so the choice can be corrected.
+    const ok = await onUpdateUserRole(selectedUser.id, roleForm.rol, roleForm.adminRocoId);
+    if (ok) setSelectedUser(null);
   };
 
   return (
@@ -38,6 +40,8 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], onU
           <h1 className={styles.title}>Gestión de roles de usuario</h1>
           <p className={styles.subtitle}>Asigna privilegios de SuperAdmin o vincula cuentas como RocoAdmin.</p>
         </header>
+
+        <Aviso aviso={aviso} onCerrar={onCerrarAviso} />
 
         <div className={styles.layoutGrid}>
           <div className={styles.listCard}>

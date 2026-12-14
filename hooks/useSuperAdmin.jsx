@@ -4,12 +4,15 @@ import { useState, useEffect, useMemo } from 'react';
 import { db } from '@/lib/firebase';
 import { setUserBlocked, setUserRole } from '@/lib/actions/roles';
 import { collection, onSnapshot } from 'firebase/firestore';
+import { ERROR_GENERICO, textoErrorRol } from '@/lib/mensajesRoles';
 
 // Read side of the superadmin panel. Gyms and their photos are written only by the server and
 // the scripts (firestore.rules), so nothing here writes to them.
 export function useSuperAdmin() {
   const [rocodromos, setRocodromos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
+  // Result of the last role or block change: { tipo: 'ok' | 'error', texto }.
+  const [aviso, setAviso] = useState(null);
   // Loading ends when gyms and users have answered once, even with no documents or an error.
   const [ready, setReady] = useState({ rocodromos: false, usuarios: false });
 
@@ -52,27 +55,41 @@ export function useSuperAdmin() {
       ilustrativa: r.foto.ilustrativa,
     })), [rocodromos]);
 
-  const updateUserRole = async (id, newRole, adminRocoId = null) => {
+  // Runs a server action and turns its result into a visible message. The list itself updates
+  // from the usuarios listener, so a refused change simply keeps showing the old value.
+  const ejecutar = async (accion, textoOk) => {
     try {
-      // Roles are custom claims, set only on the server (docs/design.md §5.2).
-      const result = await setUserRole(id, newRole, newRole === 'rocoadmin' ? adminRocoId : null);
-      if (!result.ok) throw new Error(result.error);
-    } catch (error) {}
+      const result = await accion();
+      setAviso(result.ok
+        ? { tipo: 'ok', texto: textoOk }
+        : { tipo: 'error', texto: textoErrorRol(result.error) });
+    } catch (error) {
+      console.error(error);
+      setAviso({ tipo: 'error', texto: ERROR_GENERICO });
+    }
   };
 
-  const toggleBlockUser = async (id, currentStatus) => {
-    try {
-      // Blocking disables the account on the server (docs/design.md §5.1).
-      const result = await setUserBlocked(id, !currentStatus);
-      if (!result.ok) throw new Error(result.error);
-    } catch (error) {}
-  };
+  // Roles are custom claims, set only on the server (docs/design.md §5.2).
+  const updateUserRole = (id, newRole, adminRocoId = null) => ejecutar(
+    () => setUserRole(id, newRole, newRole === 'rocoadmin' ? adminRocoId : null),
+    'Rol cambiado. Esa persona tendrá que volver a iniciar sesión.',
+  );
+
+  // Blocking disables the account on the server (docs/design.md §5.1).
+  const toggleBlockUser = (id, currentStatus) => ejecutar(
+    () => setUserBlocked(id, !currentStatus),
+    currentStatus ? 'Cuenta desbloqueada.' : 'Cuenta bloqueada y sesiones cerradas.',
+  );
+
+  const cerrarAviso = () => setAviso(null);
 
   return {
     rocodromos,
     usuarios,
     fotos,
     loading,
+    aviso,
+    cerrarAviso,
     updateUserRole,
     toggleBlockUser,
   };

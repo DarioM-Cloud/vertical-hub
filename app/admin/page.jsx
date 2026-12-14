@@ -16,6 +16,8 @@ export default function AdminPage() {
     usuarios,
     fotos,
     loading: dataLoading,
+    aviso,
+    cerrarAviso,
     updateUserRole,
     toggleBlockUser,
   } = useSuperAdmin();
@@ -36,6 +38,8 @@ export default function AdminPage() {
       rocodromos={rocodromos}
       usuarios={usuarios}
       fotos={fotos}
+      aviso={aviso}
+      onCerrarAviso={cerrarAviso}
       onUpdateUserRole={updateUserRole}
       onToggleBlockUser={toggleBlockUser}
     />

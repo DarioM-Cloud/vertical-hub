@@ -64,7 +64,7 @@ Environment variables, in `.env.local`:
 
 ## Tests
 
-- 109 unit tests: schemas, occupancy maths, grades, climber level, follows, calendars, the migration transforms.
+- 117 unit tests: schemas, occupancy maths, grades, climber level, follows, calendars, the migration transforms, and a message for every error code of the role actions.
 - 90 rules and server tests on the Firestore emulator: each rule has a case that allows and one that denies, including the privilege escalation of the first version, account deletion and data export.
 
 ## History

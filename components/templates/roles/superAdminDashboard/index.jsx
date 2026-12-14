@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { MapPin, Search, Users, Image as ImageIcon, Lock, Unlock, ExternalLink } from 'lucide-react';
 import Container from '@/components/_base/layout/container';
+import Aviso from '@/components/_base/ui/aviso';
 import styles from './superAdminDashboard.module.scss';
 
 // Gyms are written only by the server (firestore.rules), so this panel reads them and links to
@@ -15,6 +16,8 @@ export default function SuperAdminDashboardTemplate({
   rocodromos = [],
   usuarios = [],
   fotos = [],
+  aviso = null,
+  onCerrarAviso,
   onUpdateUserRole,
   onToggleBlockUser,
 }) {
@@ -40,6 +43,8 @@ export default function SuperAdminDashboardTemplate({
             <p className={styles.subtitle}>Superadministración de Vertical Hub</p>
           </div>
         </header>
+
+        <Aviso aviso={aviso} onCerrar={onCerrarAviso} />
 
         <div className={styles.dashboardLayout}>
           <div className={styles.tabsContainer}>

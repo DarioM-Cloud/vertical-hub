@@ -6,6 +6,7 @@ import { db } from '@/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import { useAuth } from '@/hooks/useAuth';
 import { setUserRole } from '@/lib/actions/roles';
+import { ERROR_GENERICO, textoErrorRol } from '@/lib/mensajesRoles';
 import AdminRolesTemplate from '@/components/templates/roles/adminRoles';
 import Loader from '@/components/_base/ui/loader';
 
@@ -15,6 +16,8 @@ export default function AdminRolesPage() {
   const [usuarios, setUsuarios] = useState([]);
   const [rocodromos, setRocodromos] = useState([]);
   const [isFetching, setIsFetching] = useState(true);
+  // Result of the last role change: { tipo: 'ok' | 'error', texto }.
+  const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
     if (loading) return;
@@ -53,10 +56,17 @@ export default function AdminRolesPage() {
     try {
       // Roles are custom claims, set only on the server (docs/design.md §5.2).
       const result = await setUserRole(userId, nuevoRol, nuevoRol === 'rocoadmin' ? adminRocoId : null);
-      if (!result.ok) throw new Error(result.error);
+      if (!result.ok) {
+        setAviso({ tipo: 'error', texto: textoErrorRol(result.error) });
+        return false;
+      }
       setUsuarios(prev => prev.map(u => u.id === userId ? { ...u, rol: nuevoRol, adminRocoId: nuevoRol === 'rocoadmin' ? adminRocoId : null } : u));
+      setAviso({ tipo: 'ok', texto: 'Rol cambiado. Esa persona tendrá que volver a iniciar sesión.' });
+      return true;
     } catch (error) {
       console.error(error);
+      setAviso({ tipo: 'error', texto: ERROR_GENERICO });
+      return false;
     }
   };
 
@@ -66,6 +76,8 @@ export default function AdminRolesPage() {
     <AdminRolesTemplate
       usuarios={usuarios}
       rocodromos={rocodromos}
+      aviso={aviso}
+      onCerrarAviso={() => setAviso(null)}
       onUpdateUserRole={handleUpdateUserRole}
     />
   );
