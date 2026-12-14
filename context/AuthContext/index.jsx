@@ -124,11 +124,10 @@ export function AuthProvider({ children }) {
     const { user: firebaseUser } = await createUserWithEmailAndPassword(auth, email, password);
 
     // Only the fields firestore.rules accepts on create: the email stays in Firebase Auth,
-    // and creadoEn must be the server's time. No bio: the climber writes their own, and an empty
-    // bio is simply not shown.
+    // and creadoEn must be the server's time. No placeholders: the climber writes their own bio,
+    // and the level comes from the logbook.
     await setDoc(doc(db, 'usuarios', firebaseUser.uid), {
       nombre,
-      gradoMax: '-',
       esPrivado: true,
       creadoEn: serverTimestamp(),
     });
