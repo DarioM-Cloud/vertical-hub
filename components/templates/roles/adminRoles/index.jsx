@@ -48,7 +48,8 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
             <div className={styles.searchBar}>
               <Search size={18} />
               <input 
-                type="text" 
+                type="search" 
+                aria-label="Buscar usuario por nombre o email"
                 placeholder="Buscar usuario por nombre o email..." 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -60,9 +61,11 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
                 <p className={styles.emptyText}>No se encontraron usuarios.</p>
               ) : (
                 filteredUsuarios.map(u => (
-                  <div 
-                    key={u.id} 
+                  <button
+                    type="button"
+                    key={u.id}
                     className={`${styles.userItem} ${selectedUser?.id === u.id ? styles.userItemActive : ''}`}
+                    aria-pressed={selectedUser?.id === u.id}
                     onClick={() => handleSelectUser(u)}
                   >
                     <div className={styles.userInfo}>
@@ -72,7 +75,7 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
                     <span className={`${styles.roleBadge} ${styles[u.rol || 'user']}`}>
                       {u.rol || 'user'}
                     </span>
-                  </div>
+                  </button>
                 ))
               )}
             </div>
@@ -82,7 +85,7 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
             {selectedUser ? (
               <>
                 <h2 className={styles.cardTitle}>
-                  <UserCheck size={20} /> Modificar Privilegios
+                  <UserCheck size={20} /> Modificar privilegios
                 </h2>
                 <div className={styles.selectedMeta}>
                   <p>Usuario: <strong>{selectedUser.nombre}</strong></p>
@@ -91,8 +94,9 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
 
                 <form onSubmit={handleSave} className={styles.form}>
                   <div className={styles.inputGroup}>
-                    <label><Shield size={14} /> Rol asignado</label>
+                    <label htmlFor="rol-asignado"><Shield size={14} /> Rol asignado</label>
                     <select 
+                      id="rol-asignado"
                       value={roleForm.rol} 
                       onChange={(e) => setRoleForm({ ...roleForm, rol: e.target.value })}
                     >
@@ -104,8 +108,9 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
 
                   {roleForm.rol === 'rocoadmin' && (
                     <div className={styles.inputGroup}>
-                      <label><Building size={14} /> Vincular rocódromo</label>
+                      <label htmlFor="rocodromo-vinculado"><Building size={14} /> Vincular rocódromo</label>
                       <select 
+                        id="rocodromo-vinculado"
                         value={roleForm.adminRocoId} 
                         onChange={(e) => setRoleForm({ ...roleForm, adminRocoId: e.target.value })}
                         required
@@ -119,7 +124,7 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], avi
                   )}
 
                   <Button type="submit" variant="primary" style={{ width: '100%', marginTop: '12px' }}>
-                    Guardar cambios de Rol
+                    Guardar cambios de rol
                   </Button>
                 </form>
               </>

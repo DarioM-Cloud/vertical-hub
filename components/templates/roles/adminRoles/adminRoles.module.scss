@@ -95,6 +95,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
   padding: 14px 18px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -106,6 +110,12 @@
     background: #f1f5f9;
     border-color: #cbd5e1;
   }
+}
+
+.userItem:focus-visible {
+  // Inset, because the scrolling list would clip an outline drawn outside the item.
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
 }
 
 .userItemActive {
