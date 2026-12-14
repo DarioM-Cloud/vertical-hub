@@ -16,11 +16,8 @@ export default function AdminPage() {
     usuarios,
     fotos,
     loading: dataLoading,
-    addRocodromo,
-    deleteRocodromo,
     updateUserRole,
     toggleBlockUser,
-    updatePhoto
   } = useSuperAdmin();
 
   useEffect(() => {
@@ -39,11 +36,8 @@ export default function AdminPage() {
       rocodromos={rocodromos}
       usuarios={usuarios}
       fotos={fotos}
-      onAddRocodromo={addRocodromo}
-      onDeleteRocodromo={deleteRocodromo}
       onUpdateUserRole={updateUserRole}
       onToggleBlockUser={toggleBlockUser}
-      onUpdatePhoto={updatePhoto}
     />
   );
 }

@@ -3,12 +3,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import { db } from '@/lib/firebase';
 import { setUserBlocked, setUserRole } from '@/lib/actions/roles';
-import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc } from 'firebase/firestore';
+import { collection, onSnapshot } from 'firebase/firestore';
 
+// Read side of the superadmin panel. Gyms and their photos are written only by the server and
+// the scripts (firestore.rules), so nothing here writes to them.
 export function useSuperAdmin() {
   const [rocodromos, setRocodromos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
-  const [posts, setPosts] = useState([]);
   // Loading ends when gyms and users have answered once, even with no documents or an error.
   const [ready, setReady] = useState({ rocodromos: false, usuarios: false });
 
@@ -16,7 +17,7 @@ export function useSuperAdmin() {
     const markReady = (key) => setReady(prev => (prev[key] ? prev : { ...prev, [key]: true }));
     const onError = (key) => (error) => {
       console.error(error);
-      if (key) markReady(key);
+      markReady(key);
     };
 
     const unsubRocos = onSnapshot(collection(db, 'rocodromos'), (snap) => {
@@ -29,76 +30,27 @@ export function useSuperAdmin() {
       markReady('usuarios');
     }, onError('usuarios'));
 
-    const unsubPosts = onSnapshot(collection(db, 'posts'), (snap) => {
-      setPosts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    }, onError(null));
-
     return () => {
       unsubRocos();
       unsubUsers();
-      unsubPosts();
     };
   }, []);
 
   const loading = !(ready.rocodromos && ready.usuarios);
 
-  // Derived on render instead of copied into state by an effect.
-  const fotos = useMemo(() => {
-    const bancoFotos = [];
-
-    rocodromos.forEach(r => {
-      if (r.imagenUrl) {
-        bancoFotos.push({
-          uid: `roco_${r.id}`,
-          coleccion: 'rocodromos',
-          id: r.id,
-          campo: 'imagenUrl',
-          url: r.imagenUrl,
-          origen: `Rocódromo: ${r.nombre}`
-        });
-      }
-    });
-
-    usuarios.forEach(u => {
-      if (u.fotoPerfil) {
-        bancoFotos.push({
-          uid: `user_${u.id}`,
-          coleccion: 'usuarios',
-          id: u.id,
-          campo: 'fotoPerfil',
-          url: u.fotoPerfil,
-          origen: `Avatar: ${u.nombre || u.email}`
-        });
-      }
-    });
-
-    posts.forEach(p => {
-      if (p.mediaUrl) {
-        bancoFotos.push({
-          uid: `post_${p.id}`,
-          coleccion: 'posts',
-          id: p.id,
-          campo: 'mediaUrl',
-          url: p.mediaUrl,
-          origen: `Post de: ${p.autorNombre || 'Usuario'}`
-        });
-      }
-    });
-
-    return bancoFotos;
-  }, [rocodromos, usuarios, posts]);
-
-  const addRocodromo = async (data) => {
-    try {
-      await addDoc(collection(db, 'rocodromos'), { ...data, aforoActual: 0 });
-    } catch (error) {}
-  };
-
-  const deleteRocodromo = async (id) => {
-    try {
-      await deleteDoc(doc(db, 'rocodromos', id));
-    } catch (error) {}
-  };
+  // One entry per gym with a photo (field `foto`, lib/schemas/index.js), derived on render.
+  const fotos = useMemo(() => rocodromos
+    .filter(r => r.foto?.url)
+    .map(r => ({
+      rocodromoId: r.id,
+      rocodromo: r.nombre,
+      url: r.foto.urlPequena || r.foto.url,
+      autor: r.foto.autor,
+      licencia: r.foto.licencia,
+      licenciaUrl: r.foto.licenciaUrl,
+      fuenteUrl: r.foto.fuenteUrl,
+      ilustrativa: r.foto.ilustrativa,
+    })), [rocodromos]);
 
   const updateUserRole = async (id, newRole, adminRocoId = null) => {
     try {
@@ -116,21 +68,12 @@ export function useSuperAdmin() {
     } catch (error) {}
   };
 
-  const updatePhoto = async (coleccion, id, campo, nuevaUrl) => {
-    try {
-      await updateDoc(doc(db, coleccion, id), { [campo]: nuevaUrl });
-    } catch (error) {}
-  };
-
   return {
     rocodromos,
     usuarios,
     fotos,
     loading,
-    addRocodromo,
-    deleteRocodromo,
     updateUserRole,
     toggleBlockUser,
-    updatePhoto
   };
 }
