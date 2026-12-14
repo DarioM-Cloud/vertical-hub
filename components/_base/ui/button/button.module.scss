@@ -11,4 +11,22 @@
   &.ghost { background: transparent; color: #64748b; padding: 10px; }
   
   &:active { transform: scale(0.98); }
+
+  &:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+// ButtonLink renders an <a>: same box as the <button>, without the link underline.
+a.button {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
 }

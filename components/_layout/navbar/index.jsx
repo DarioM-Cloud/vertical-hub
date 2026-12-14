@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, User, Users } from 'lucide-react';
-import Button from '@/components/_base/ui/button';
+import { ButtonLink } from '@/components/_base/ui/button';
 import Container from '@/components/_base/layout/container';
 import { useAuth } from '@/hooks/useAuth';
 import styles from './navbar.module.scss';
@@ -56,9 +56,7 @@ export default function Navbar() {
                     </div>
                   </Link>
                 ) : (
-                  <Link href="/login" style={{ textDecoration: 'none' }}>
-                    <Button variant="primary">Iniciar sesión</Button>
-                  </Link>
+                  <ButtonLink href="/login" variant="primary">Iniciar sesión</ButtonLink>
                 )
               )}
             </div>
@@ -105,9 +103,9 @@ export default function Navbar() {
                 <span>Mi perfil ({user.displayName || user.nombre || 'Usuario'})</span>
               </Link>
             ) : (
-              <Link href="/login" style={{ textDecoration: 'none', width: '100%' }} onClick={closeMobileMenu}>
-                <Button variant="primary" style={{ width: '100%' }}>Iniciar sesión</Button>
-              </Link>
+              <ButtonLink href="/login" variant="primary" style={{ width: '100%' }} onClick={closeMobileMenu}>
+                Iniciar sesión
+              </ButtonLink>
             )
           )}
         </div>
