@@ -1,7 +1,7 @@
 name: CI
 
-# Unit tests and the Firestore rules tests on every push and pull request (docs/design.md §10).
-# Lint joins once the five errors left in old code pass. The build stays with Vercel: it needs
+# Lint, unit tests and the Firestore rules tests on every push and pull request (docs/design.md §10).
+# The build stays with Vercel: it needs
 # the Firebase service account, which does not belong in CI. Node 24 brings npm 11, the version that
 # wrote package-lock.json: npm 10 rejects it over an optional peer of vite.
 on:
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  unit:
+  lint-and-unit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,6 +27,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
 
   rules:

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { db } from '@/lib/firebase';
 import { setUserBlocked, setUserRole } from '@/lib/actions/roles';
 import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc } from 'firebase/firestore';
@@ -9,21 +9,29 @@ export function useSuperAdmin() {
   const [rocodromos, setRocodromos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [posts, setPosts] = useState([]);
-  const [fotos, setFotos] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Loading ends when gyms and users have answered once, even with no documents or an error.
+  const [ready, setReady] = useState({ rocodromos: false, usuarios: false });
 
   useEffect(() => {
+    const markReady = (key) => setReady(prev => (prev[key] ? prev : { ...prev, [key]: true }));
+    const onError = (key) => (error) => {
+      console.error(error);
+      if (key) markReady(key);
+    };
+
     const unsubRocos = onSnapshot(collection(db, 'rocodromos'), (snap) => {
       setRocodromos(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    });
+      markReady('rocodromos');
+    }, onError('rocodromos'));
 
     const unsubUsers = onSnapshot(collection(db, 'usuarios'), (snap) => {
       setUsuarios(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    });
+      markReady('usuarios');
+    }, onError('usuarios'));
 
     const unsubPosts = onSnapshot(collection(db, 'posts'), (snap) => {
       setPosts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    });
+    }, onError(null));
 
     return () => {
       unsubRocos();
@@ -32,9 +40,10 @@ export function useSuperAdmin() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!rocodromos.length && !usuarios.length && !posts.length) return;
+  const loading = !(ready.rocodromos && ready.usuarios);
 
+  // Derived on render instead of copied into state by an effect.
+  const fotos = useMemo(() => {
     const bancoFotos = [];
 
     rocodromos.forEach(r => {
@@ -76,8 +85,7 @@ export function useSuperAdmin() {
       }
     });
 
-    setFotos(bancoFotos);
-    setLoading(false);
+    return bancoFotos;
   }, [rocodromos, usuarios, posts]);
 
   const addRocodromo = async (data) => {

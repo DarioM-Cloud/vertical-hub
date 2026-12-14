@@ -17,32 +17,37 @@ export default function AdminRolesPage() {
   const [isFetching, setIsFetching] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading) return;
+    if (!user) {
       router.push('/login');
       return;
     }
-    if (!loading && user) {
-      if (!user.isSuperAdmin) {
-        router.push('/');
-        return;
+    if (!user.isSuperAdmin) {
+      router.push('/');
+      return;
+    }
+
+    // State is set only after the reads resolve, and never after the page has left.
+    let cancelled = false;
+    (async () => {
+      try {
+        const [usersSnap, rocoSnap] = await Promise.all([
+          getDocs(collection(db, 'usuarios')),
+          getDocs(collection(db, 'rocodromos')),
+        ]);
+        if (cancelled) return;
+        setUsuarios(usersSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+        setRocodromos(rocoSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (!cancelled) setIsFetching(false);
       }
-      fetchData();
-    }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [user, loading, router]);
-
-  const fetchData = async () => {
-    setIsFetching(true);
-    try {
-      const usersSnap = await getDocs(collection(db, 'usuarios'));
-      setUsuarios(usersSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-
-      const rocoSnap = await getDocs(collection(db, 'rocodromos'));
-      setRocodromos(rocoSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (error) {
-      console.error(error);
-    }
-    setIsFetching(false);
-  };
 
   const handleUpdateUserRole = async (userId, nuevoRol, adminRocoId = null) => {
     try {
