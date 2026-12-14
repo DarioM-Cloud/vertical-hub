@@ -134,7 +134,7 @@ Design choices:
 1. The user signs in with email and password or with Google (Firebase Auth in the browser).
 2. The browser sends the ID token to `POST /api/session`.
 3. The server checks it with the Admin SDK (`verifyIdToken`, sign-in in the last 5 minutes only) and answers with a Firebase session cookie: `httpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, 5 days.
-4. `proxy.js` reads the cookie on every request to `/admin/**`, `/admin-roco`, `/admin-roles`, `/admin-fotos`, `/seed`, `/perfil` and `/ajustes`, and redirects to `/login?next=<page>` if it is missing or invalid. It checks the signature, the expiry and the role the route needs (`lib/roles.js`), so a climber gets a real redirect from an admin page. Admin layouts check the role again together with revocation (`lib/session.js`), so the proxy is not the only gate.
+4. `proxy.js` reads the cookie on every request to `/admin/**`, `/admin-roco`, `/admin-roles`, `/seed`, `/perfil` and `/ajustes`, and redirects to `/login?next=<page>` if it is missing or invalid. It checks the signature, the expiry and the role the route needs (`lib/roles.js`), so a climber gets a real redirect from an admin page. Admin layouts check the role again together with revocation (`lib/session.js`), so the proxy is not the only gate.
 
    The server reads the service account from `GOOGLE_APPLICATION_CREDENTIALS` (path to the JSON, outside the repository) locally, and from `FIREBASE_SERVICE_ACCOUNT_BASE64` on Vercel.
 5. `POST /api/session/logout` clears the cookie and revokes the user's refresh tokens.
@@ -218,7 +218,7 @@ A review of every view (2026-12-08) found broken pages, duplicated code and acce
 | `/admin`, `/admin/rocodromo` | Claims only | §6 |
 | `/privacidad`, `/cookies`, `/aviso-legal` | Everyone | §8 |
 | `/comunidad`, `/partner-check`, `/mensajes`, `/notificaciones`, `/buscador-usuarios` | Removed | Concept §3 |
-| `/seed`, `/admin-fotos`, `/admin-roles` | Removed | Seeding and one-off jobs move to `scripts/` |
+| `/seed`, `/admin-fotos`, `/admin-roles` | Removed | Seeding and one-off jobs move to `scripts/`. `/admin-fotos` was removed on 14-12-2026 (photos come from `scripts/fotos-ilustrativas.mjs`); `/seed` and `/admin-roles` are still there |
 
 ### 7.2 Shared building blocks
 
