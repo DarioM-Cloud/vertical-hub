@@ -289,7 +289,8 @@ Decisions (owner, 2026-12-08):
 - **Rules tests** with `@firebase/rules-unit-testing` against the Firestore emulator (`npm run test:rules`; on Windows `scripts/test-rules.ps1`). Each rule gets a test that allows and one that denies, including the privilege escalation that existed before.
 - **Unit tests** (Vitest) for the zod schemas, the occupancy maths, the migration transforms and the session helpers.
 - **End-to-end smoke tests** (Playwright with axe) for sign-up, sign-in, logging a climb, a staff reset and the Radar, which also fail on WCAG violations. Not built yet.
-- **GitHub Actions** (`.github/workflows/ci.yml`, 14-12-2026): lint, unit tests and rules tests on the emulator, on every push to `dev` and every pull request. Lint joined on 14-12-2026, after fixing the effects in `app/admin-roles` and `hooks/useSuperAdmin` and deleting the unused `SettingsDrawer`, `usePrivacyToggle`, `useAvisos` and `useRocodromoDetail` (§7.4). The build stays with Vercel, because it needs the Firebase service account.
+- **Server HTML check** (`npm run test:html`, 14-12-2026): builds against an empty Firestore emulator and fails if the home, privacy or credits page ships without its `nav`, `main` and `h1` (`scripts/check-html.mjs`). Added after `AuthProvider` was found rendering its children only once the session loaded, which never happens on the server, so every page went out with an empty body.
+- **GitHub Actions** (`.github/workflows/ci.yml`, 14-12-2026): lint, unit tests, rules tests on the emulator and the server HTML check, on every push to `dev` and every pull request. Lint joined on 14-12-2026, after fixing the effects in `app/admin-roles` and `hooks/useSuperAdmin` and deleting the unused `SettingsDrawer`, `usePrivacyToggle`, `useAvisos` and `useRocodromoDetail` (§7.4). The deployed build stays with Vercel, because it needs the Firebase service account; the HTML check builds with a placeholder web config and no credentials.
 
 ## 11. Decisions
 

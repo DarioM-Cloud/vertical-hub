@@ -46,6 +46,7 @@ npm install
 npm run dev          # http://localhost:3000
 npm test             # unit tests (Vitest)
 npm run test:rules   # Firestore rules tests on the emulator (needs Java 21)
+npm run test:html    # build against the emulator and check the server HTML (needs Java 21)
 npm run lint
 ```
 
@@ -66,6 +67,7 @@ Environment variables, in `.env.local`:
 
 - 117 unit tests: schemas, occupancy maths, grades, climber level, follows, calendars, the migration transforms, and a message for every error code of the role actions.
 - 90 rules and server tests on the Firestore emulator: each rule has a case that allows and one that denies, including the privilege escalation of the first version, account deletion and data export.
+- A server HTML check: a build against the emulator fails if a prerendered page ships without its navigation, main content and heading.
 
 ## History
 

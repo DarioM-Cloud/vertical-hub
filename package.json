@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-vertical-hub \"node scripts/run-rules-tests.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-vertical-hub \"node scripts/run-rules-tests.mjs\"",
+    "test:html": "firebase emulators:exec --only firestore --project demo-vertical-hub \"npm run build && node scripts/check-html.mjs\""
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

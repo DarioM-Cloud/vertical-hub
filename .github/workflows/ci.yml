@@ -1,9 +1,10 @@
 name: CI
 
-# Lint, unit tests and the Firestore rules tests on every push and pull request (docs/design.md §10).
-# The build stays with Vercel: it needs
-# the Firebase service account, which does not belong in CI. Node 24 brings npm 11, the version that
-# wrote package-lock.json: npm 10 rejects it over an optional peer of vite.
+# Lint, unit tests, the Firestore rules tests and a check of the server HTML on every push and pull
+# request (docs/design.md §10). The deployed build stays with Vercel, because it needs the Firebase
+# service account, which does not belong in CI; the HTML check builds against an empty emulator
+# instead. Node 24 brings npm 11, the version that wrote package-lock.json: npm 10 rejects it over an
+# optional peer of vite.
 on:
   push:
     branches: [dev]
@@ -51,3 +52,31 @@ jobs:
       - run: npm ci
       # demo-* project ids run fully offline, with no credentials.
       - run: npm run test:rules
+
+  # Builds against an empty Firestore emulator and fails if a prerendered page ships without its
+  # nav, main and h1 (scripts/check-html.mjs). The Firebase web config is a placeholder: nothing
+  # contacts Firebase during the build.
+  server-html:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-vertical-hub
+      NEXT_PUBLIC_FIREBASE_API_KEY: demo-api-key
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-vertical-hub.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_APP_ID: demo-app-id
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm run test:html
