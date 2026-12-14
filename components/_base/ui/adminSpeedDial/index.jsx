@@ -25,7 +25,7 @@ export default function AdminSpeedDial() {
   if (user.isSuperAdmin) {
     actions.push({
       icon: <ShieldAlert size={20} color="#0f172a" />, 
-      name: 'Panel Global (SuperAdmin)',
+      name: 'Panel global (SuperAdmin)',
       onClick: () => {
         handleClose();
         router.push('/admin');
@@ -36,7 +36,7 @@ export default function AdminSpeedDial() {
   if (user.isRocoAdmin) {
     actions.push({
       icon: <Building size={20} color="#0f172a" />, 
-      name: 'Gestionar mi Rocódromo',
+      name: 'Gestionar mi rocódromo',
       onClick: () => {
         handleClose();
         router.push('/admin-roco');

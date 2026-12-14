@@ -27,7 +27,7 @@ export default function LoginTemplate({ onLogin, error }) {
           <div className={styles.headerText}>
             <Heading level={1}>Bienvenido de nuevo</Heading>
             <Text className={styles.subtitle}>
-              Inicia sesión para compartir betas y encontrar compañeros.
+              Inicia sesión para apuntar tus vías y guardar eventos en tu calendario.
             </Text>
           </div>
 
@@ -35,7 +35,7 @@ export default function LoginTemplate({ onLogin, error }) {
 
           <form onSubmit={handleSubmit} className={styles.form}>
             <div className={styles.inputGroup}>
-              <label>Correo Electrónico</label>
+              <label>Correo electrónico</label>
               <Input
                 type="email"
                 placeholder="tu@email.com"
@@ -58,7 +58,7 @@ export default function LoginTemplate({ onLogin, error }) {
             </div>
 
             <Button type="submit" variant="primary" className={styles.submitBtn}>
-              Iniciar Sesión
+              Iniciar sesión
             </Button>
           </form>
 

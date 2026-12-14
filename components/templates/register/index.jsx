@@ -26,7 +26,7 @@ export default function RegisterTemplate({ onRegister, error }) {
     <Container className={styles.container}>
       <Section className={styles.formSection}>
         <div className={styles.card}>
-          <Heading level={1}>Crear Cuenta</Heading>
+          <Heading level={1}>Crear cuenta</Heading>
           <Text variant="muted" className={styles.subtitle}>
             Regístrate para conectar con otros escaladores y seguir progresando.
           </Text>
@@ -45,7 +45,7 @@ export default function RegisterTemplate({ onRegister, error }) {
             </div>
 
             <div className={styles.inputGroup}>
-              <label>Correo Electrónico</label>
+              <label>Correo electrónico</label>
               <Input
                 type="email"
                 placeholder="tu@email.com"
@@ -65,7 +65,7 @@ export default function RegisterTemplate({ onRegister, error }) {
             </div>
 
             <div className={styles.inputGroup}>
-              <label>Confirmar Contraseña</label>
+              <label>Confirmar contraseña</label>
               <Input
                 type="password"
                 placeholder="••••••••"

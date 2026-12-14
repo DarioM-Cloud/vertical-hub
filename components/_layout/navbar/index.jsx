@@ -55,7 +55,7 @@ export default function Navbar() {
                   </Link>
                 ) : (
                   <Link href="/login" style={{ textDecoration: 'none' }}>
-                    <Button variant="primary">Iniciar Sesión</Button>
+                    <Button variant="primary">Iniciar sesión</Button>
                   </Link>
                 )
               )}
@@ -93,11 +93,11 @@ export default function Navbar() {
                     <User size={20} />
                   )}
                 </div>
-                <span>Mi Perfil ({user.displayName || user.nombre || 'Usuario'})</span>
+                <span>Mi perfil ({user.displayName || user.nombre || 'Usuario'})</span>
               </Link>
             ) : (
               <Link href="/login" style={{ textDecoration: 'none', width: '100%' }} onClick={closeMobileMenu}>
-                <Button variant="primary" style={{ width: '100%' }}>Iniciar Sesión</Button>
+                <Button variant="primary" style={{ width: '100%' }}>Iniciar sesión</Button>
               </Link>
             )
           )}

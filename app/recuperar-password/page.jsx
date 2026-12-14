@@ -1,7 +1,7 @@
 import RecuperarPasswordTemplate from '@/components/templates/recuperarPassword';
 
 export const metadata = {
-  title: 'Recuperar Contraseña - Vertical Hub',
+  title: 'Recuperar contraseña - Vertical Hub',
   description: 'Recupera tu contraseña de Vertical Hub.',
 };
 

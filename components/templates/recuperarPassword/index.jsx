@@ -40,7 +40,7 @@ export default function RecuperarPasswordTemplate() {
         <Section className={styles.formSection}>
           <div className={styles.card}>
             <div className={styles.headerText}>
-              <Heading level={1}>Recuperar Contraseña</Heading>
+              <Heading level={1}>Recuperar contraseña</Heading>
               <Text className={styles.subtitle}>
                 Introduce tu correo y te enviaremos las instrucciones.
               </Text>
@@ -51,7 +51,7 @@ export default function RecuperarPasswordTemplate() {
 
             <form onSubmit={handleSubmit} className={styles.form}>
               <div className={styles.inputGroup}>
-                <label>Correo Electrónico</label>
+                <label>Correo electrónico</label>
                 <Input
                   type="email"
                   placeholder="tu@email.com"

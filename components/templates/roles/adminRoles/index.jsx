@@ -35,7 +35,7 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], onU
     <div className={styles.pageWrapper}>
       <Container className={styles.container}>
         <header className={styles.header}>
-          <h1 className={styles.title}>Gestión de Roles de Usuario</h1>
+          <h1 className={styles.title}>Gestión de roles de usuario</h1>
           <p className={styles.subtitle}>Asigna privilegios de SuperAdmin o vincula cuentas como RocoAdmin.</p>
         </header>
 
@@ -87,20 +87,20 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], onU
 
                 <form onSubmit={handleSave} className={styles.form}>
                   <div className={styles.inputGroup}>
-                    <label><Shield size={14} /> Rol Asignado</label>
+                    <label><Shield size={14} /> Rol asignado</label>
                     <select 
                       value={roleForm.rol} 
                       onChange={(e) => setRoleForm({ ...roleForm, rol: e.target.value })}
                     >
                       <option value="user">Usuario (Atleta)</option>
-                      <option value="rocoadmin">Administrador de Rocódromo (RocoAdmin)</option>
-                      <option value="superadmin">Administrador Global (SuperAdmin)</option>
+                      <option value="rocoadmin">Administrador de rocódromo (RocoAdmin)</option>
+                      <option value="superadmin">Administrador global (SuperAdmin)</option>
                     </select>
                   </div>
 
                   {roleForm.rol === 'rocoadmin' && (
                     <div className={styles.inputGroup}>
-                      <label><Building size={14} /> Vincular Rocódromo</label>
+                      <label><Building size={14} /> Vincular rocódromo</label>
                       <select 
                         value={roleForm.adminRocoId} 
                         onChange={(e) => setRoleForm({ ...roleForm, adminRocoId: e.target.value })}
@@ -115,7 +115,7 @@ export default function AdminRolesTemplate({ usuarios = [], rocodromos = [], onU
                   )}
 
                   <Button type="submit" variant="primary" style={{ width: '100%', marginTop: '12px' }}>
-                    Guardar Cambios de Rol
+                    Guardar cambios de Rol
                   </Button>
                 </form>
               </>

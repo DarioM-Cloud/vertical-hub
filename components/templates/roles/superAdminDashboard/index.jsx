@@ -36,7 +36,7 @@ export default function SuperAdminDashboardTemplate({
       <Container className={styles.container}>
         <header className={styles.dashboardHeader}>
           <div>
-            <h1 className={styles.title}>Panel de Control Global</h1>
+            <h1 className={styles.title}>Panel de control global</h1>
             <p className={styles.subtitle}>Superadministración de Vertical Hub</p>
           </div>
         </header>
@@ -47,10 +47,10 @@ export default function SuperAdminDashboardTemplate({
               <MapPin size={16} /> Rocódromos
             </button>
             <button className={`${styles.tab} ${activeTab === 'usuarios' ? styles.activeTab : ''}`} onClick={() => setActiveTab('usuarios')}>
-              <Users size={16} /> Usuarios y Roles
+              <Users size={16} /> Usuarios y roles
             </button>
             <button className={`${styles.tab} ${activeTab === 'fotos' ? styles.activeTab : ''}`} onClick={() => setActiveTab('fotos')}>
-              <ImageIcon size={16} /> Banco de Fotos
+              <ImageIcon size={16} /> Banco de fotos
             </button>
           </div>
 
@@ -88,7 +88,7 @@ export default function SuperAdminDashboardTemplate({
             {activeTab === 'usuarios' && (
               <div className={styles.card}>
                 <div className={styles.cardHeaderWithSearch}>
-                  <h2 className={styles.cardTitle}>Gestión de Usuarios</h2>
+                  <h2 className={styles.cardTitle}>Gestión de usuarios</h2>
                   <div className={styles.searchBox}>
                     <Search size={16} />
                     <input type="text" placeholder="Buscar por email o nombre..." value={searchUser} onChange={(e) => setSearchUser(e.target.value)} />
@@ -118,8 +118,8 @@ export default function SuperAdminDashboardTemplate({
                               className={styles.roleSelect}
                               disabled={u.bloqueado}
                             >
-                              <option value="user">Usuario Estándar</option>
-                              <option value="rocoadmin">Admin de Rocódromo</option>
+                              <option value="user">Usuario estándar</option>
+                              <option value="rocoadmin">Admin de rocódromo</option>
                               <option value="superadmin">Superadmin</option>
                             </select>
                           </td>
