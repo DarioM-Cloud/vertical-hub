@@ -59,7 +59,6 @@ describe('usuarios and their logbook', () => {
     it('accepts the profile the sign-up form writes (context/AuthContext register)', async () => {
       await assertSucceeds(setDoc(doc(db.otherClimber, 'usuarios/other'), {
         nombre: 'Otra',
-        bio: '¡Nuevo escalador en la comunidad!',
         gradoMax: '-',
         esPrivado: true,
         creadoEn: serverTimestamp(),
