@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, User, Users } from 'lucide-react';
+import { Menu, X, User, Users, Settings } from 'lucide-react';
 import { ButtonLink } from '@/components/_base/ui/button';
 import Container from '@/components/_base/layout/container';
 import { useAuth } from '@/hooks/useAuth';
@@ -14,6 +14,9 @@ export default function Navbar() {
   const pathname = usePathname();
   // Shown to everyone, signed in or not: a visitor learns the feature exists and logs in to use it.
   const enEscaladores = pathname === '/escaladores' || pathname?.startsWith('/escaladores/');
+  // Staff only: the floating admin menu now lives inside the panels, so this is the way in.
+  const panel = user?.isSuperAdmin ? '/admin' : user?.isRocoAdmin ? '/admin-roco' : null;
+  const enPanel = /^\/admin(-roco|-roles)?(\/|$)/.test(pathname ?? '');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const toggleMobileMenu = () => {
@@ -40,6 +43,12 @@ export default function Navbar() {
                 aria-current={enEscaladores ? 'page' : undefined}>
                 Escaladores
               </Link>
+              {!loading && panel && (
+                <Link href={panel} className={`${styles.navLink} ${enPanel ? styles.active : ''}`}
+                  aria-current={enPanel ? 'page' : undefined}>
+                  Panel
+                </Link>
+              )}
             </div>
             <div className={styles.desktopAuth}>
               {!loading && (
@@ -82,6 +91,13 @@ export default function Navbar() {
             <Users size={20} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: 10 }} />
             Escaladores
           </Link>
+          {!loading && panel && (
+            <Link href={panel} className={styles.mobileNavLink} onClick={closeMobileMenu}
+              aria-current={enPanel ? 'page' : undefined}>
+              <Settings size={20} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: 10 }} />
+              Panel
+            </Link>
+          )}
         </div>
         <div className={styles.mobileAuthDivider} />
         <div className={styles.mobileAuth}>

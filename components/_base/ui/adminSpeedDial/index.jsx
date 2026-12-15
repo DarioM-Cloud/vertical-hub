@@ -1,19 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import SpeedDial from '@mui/material/SpeedDial';
 import SpeedDialIcon from '@mui/material/SpeedDialIcon';
 import SpeedDialAction from '@mui/material/SpeedDialAction';
 import { ShieldAlert, Settings, X, Building } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
+// Only inside the admin panels; on public pages staff reach them from the "Panel" link in the navbar.
+const RUTA_ADMIN = /^\/admin(-roco|-roles)?(\/|$)/;
+
 export default function AdminSpeedDial() {
   const router = useRouter();
+  const pathname = usePathname();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
 
-  if (!user || (!user.isSuperAdmin && !user.isRocoAdmin)) {
+  if (!RUTA_ADMIN.test(pathname ?? '') || !user || (!user.isSuperAdmin && !user.isRocoAdmin)) {
     return null;
   }
 
